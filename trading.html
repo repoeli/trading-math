@@ -1,0 +1,1433 @@
+<!DOCTYPE html><html lang="en"><head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>The Trillion Dollar Equation: A Comprehensive Guide to Option Pricing</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Text:ital,wght@0,400;0,600;1,400&amp;family=Inter:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10.6.1/dist/mermaid.min.js"></script>
+    <style>
+        :root {
+            --primary: #0f766e;
+            --primary-light: #14b8a6;
+            --secondary: #f0fdfa;
+            --accent: #134e4a;
+            --text-primary: #1f2937;
+            --text-secondary: #6b7280;
+            --border: #e5e7eb;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        
+        .serif {
+            font-family: 'Crimson Text', serif;
+        }
+        
+        .toc-fixed {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 280px;
+            height: 100vh;
+            background: white;
+            border-right: 1px solid var(--border);
+            z-index: 1000;
+            overflow-y: auto;
+            padding: 2rem 1.5rem;
+        }
+        
+        .main-content {
+            margin-left: 280px;
+            min-height: 100vh;
+        }
+        
+        .hero-section {
+            background: linear-gradient(135deg, var(--secondary) 0%, white 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            align-items: center;
+            min-height: 60vh;
+        }
+        
+        .hero-content h1 {
+            font-size: 3.5rem;
+            line-height: 1.1;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .hero-visual {
+            position: relative;
+            height: 400px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            border-radius: 1rem;
+            overflow: hidden;
+        }
+        
+        .equation-highlight {
+            background: rgba(15, 118, 110, 0.1);
+            border-left: 4px solid var(--primary);
+            padding: 1.5rem;
+            margin: 2rem 0;
+            border-radius: 0 0.5rem 0.5rem 0;
+        }
+        
+        .section-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 1rem;
+            padding: 2rem;
+            margin: 2rem 0;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        
+        .chart-container {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 1rem;
+            padding: 2rem;
+            margin: 2rem 0;
+        }
+        
+        .citation {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+            border-bottom: 1px dotted var(--primary);
+        }
+        
+        .citation:hover {
+            color: var(--accent);
+            border-bottom-style: solid;
+        }
+        
+        .mermaid-container {
+            display: flex;
+            justify-content: center;
+            min-height: 300px;
+            max-height: 800px;
+            background: #ffffff;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 30px;
+            margin: 30px 0;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .mermaid-container .mermaid {
+            width: 100%;
+            max-width: 100%;
+            height: 100%;
+            cursor: grab;
+            transition: transform 0.3s ease;
+            transform-origin: center center;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            touch-action: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+
+        .mermaid-container .mermaid svg {
+            max-width: 100%;
+            height: 100%;
+            display: block;
+            margin: 0 auto;
+        }
+
+        .mermaid-container .mermaid:active {
+            cursor: grabbing;
+        }
+
+        .mermaid-container.zoomed .mermaid {
+            height: 100%;
+            width: 100%;
+            cursor: grab;
+        }
+
+        .mermaid-controls {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            display: flex;
+            gap: 10px;
+            z-index: 20;
+            background: rgba(255, 255, 255, 0.95);
+            padding: 8px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .mermaid-control-btn {
+            background: #ffffff;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            padding: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            color: #374151;
+            font-size: 14px;
+            min-width: 36px;
+            height: 36px;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .mermaid-control-btn:hover {
+            background: #f8fafc;
+            border-color: #3b82f6;
+            color: #3b82f6;
+            transform: translateY(-1px);
+        }
+
+        .mermaid-control-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Override mermaid default styles for better contrast and unified styling */
+        .mermaid .node rect,
+        .mermaid .node circle,
+        .mermaid .node ellipse,
+        .mermaid .node polygon {
+            stroke: var(--primary) !important;
+            stroke-width: 2px !important;
+        }
+        
+        /* Different node colors with proper contrast */
+        .mermaid .node[style*="fill:#e1f5fe"] rect,
+        .mermaid .node[style*="fill:#e1f5fe"] circle,
+        .mermaid .node[style*="fill:#e1f5fe"] ellipse,
+        .mermaid .node[style*="fill:#e1f5fe"] polygon {
+            fill: #e1f5fe !important;
+            stroke: #0277bd !important;
+        }
+        
+        .mermaid .node[style*="fill:#f3e5f5"] rect,
+        .mermaid .node[style*="fill:#f3e5f5"] circle,
+        .mermaid .node[style*="fill:#f3e5f5"] ellipse,
+        .mermaid .node[style*="fill:#f3e5f5"] polygon {
+            fill: #f3e5f5 !important;
+            stroke: #7b1fa2 !important;
+        }
+        
+        .mermaid .node[style*="fill:#e8f5e8"] rect,
+        .mermaid .node[style*="fill:#e8f5e8"] circle,
+        .mermaid .node[style*="fill:#e8f5e8"] ellipse,
+        .mermaid .node[style*="fill:#e8f5e8"] polygon {
+            fill: #e8f5e8 !important;
+            stroke: #2e7d32 !important;
+        }
+        
+        .mermaid .node[style*="fill:#fff3e0"] rect,
+        .mermaid .node[style*="fill:#fff3e0"] circle,
+        .mermaid .node[style*="fill:#fff3e0"] ellipse,
+        .mermaid .node[style*="fill:#fff3e0"] polygon {
+            fill: #fff3e0 !important;
+            stroke: #ef6c00 !important;
+        }
+        
+        .mermaid .node[style*="fill:#fce4ec"] rect,
+        .mermaid .node[style*="fill:#fce4ec"] circle,
+        .mermaid .node[style*="fill:#fce4ec"] ellipse,
+        .mermaid .node[style*="fill:#fce4ec"] polygon {
+            fill: #fce4ec !important;
+            stroke: #c2185b !important;
+        }
+        
+        .mermaid .node[style*="fill:#f1f8e9"] rect,
+        .mermaid .node[style*="fill:#f1f8e9"] circle,
+        .mermaid .node[style*="fill:#f1f8e9"] ellipse,
+        .mermaid .node[style*="fill:#f1f8e9"] polygon {
+            fill: #f1f8e9 !important;
+            stroke: #689f38 !important;
+        }
+        
+        .mermaid .node[style*="fill:#e0f2f1"] rect,
+        .mermaid .node[style*="fill:#e0f2f1"] circle,
+        .mermaid .node[style*="fill:#e0f2f1"] ellipse,
+        .mermaid .node[style*="fill:#e0f2f1"] polygon {
+            fill: #e0f2f1 !important;
+            stroke: #00695c !important;
+        }
+        
+        .mermaid .node[style*="fill:#f9fbe7"] rect,
+        .mermaid .node[style*="fill:#f9fbe7"] circle,
+        .mermaid .node[style*="fill:#f9fbe7"] ellipse,
+        .mermaid .node[style*="fill:#f9fbe7"] polygon {
+            fill: #f9fbe7 !important;
+            stroke: #afb42b !important;
+        }
+        
+        .mermaid .node[style*="fill:#fafafa"] rect,
+        .mermaid .node[style*="fill:#fafafa"] circle,
+        .mermaid .node[style*="fill:#fafafa"] ellipse,
+        .mermaid .node[style*="fill:#fafafa"] polygon {
+            fill: #fafafa !important;
+            stroke: #616161 !important;
+        }
+        
+        .mermaid .node[style*="fill:#fef7e0"] rect,
+        .mermaid .node[style*="fill:#fef7e0"] circle,
+        .mermaid .node[style*="fill:#fef7e0"] ellipse,
+        .mermaid .node[style*="fill:#fef7e0"] polygon {
+            fill: #fef7e0 !important;
+            stroke: #ff6f00 !important;
+        }
+        
+        /* Default node styling */
+        .mermaid .node rect,
+        .mermaid .node circle,
+        .mermaid .node ellipse,
+        .mermaid .node polygon {
+            fill: #ffffff !important;
+            stroke: var(--primary) !important;
+            stroke-width: 2px !important;
+        }
+        
+        .mermaid .node .label {
+            color: var(--text-primary) !important;
+            font-family: 'Inter', sans-serif !important;
+            font-size: 14px !important;
+            font-weight: 500 !important;
+        }
+        
+        .mermaid .edgePath .path {
+            stroke: var(--text-secondary) !important;
+            stroke-width: 2px !important;
+        }
+        
+        .mermaid .edgeLabel {
+            background-color: white !important;
+            color: var(--text-primary) !important;
+            font-family: 'Inter', sans-serif !important;
+            font-size: 12px !important;
+            font-weight: 500 !important;
+            padding: 4px 8px !important;
+            border-radius: 4px !important;
+            border: 1px solid var(--border) !important;
+        }
+        
+        @media (max-width: 1024px) {
+            .toc-fixed {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+            }
+            
+            .toc-fixed.open {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .hero-grid {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+            
+            .hero-content h1 {
+                font-size: 2.5rem;
+            }
+
+        .mermaid-control-btn:not(.reset-zoom) {
+            display: none;
+        }
+        .mermaid-controls {
+            top: auto;
+            bottom: 15px;
+            right: 15px;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .hero-section {
+            padding-left: 1rem;
+            padding-right: 1rem;
+        }
+
+        .hero-content h1 {
+            font-size: 2rem;
+        }
+
+        .hero-visual {
+            height: 300px;
+        }
+
+        .hero-content p {
+            font-size: 1rem;
+        }
+
+        .main-content .max-w-7xl, 
+        .main-content .max-w-4xl, 
+        .main-content .max-w-6xl {
+            padding-left: 1rem;
+            padding-right: 1rem;
+        }
+    }
+    </style>
+  </head>
+
+  <body>
+    <!-- Fixed Table of Contents -->
+    <nav class="toc-fixed">
+      <div class="mb-8">
+        <h3 class="serif text-lg font-semibold text-gray-900 mb-4">Table of Contents</h3>
+        <ul class="space-y-2 text-sm">
+          <li>
+            <a href="#introduction" class="citation">Introduction</a>
+          </li>
+          <li>
+            <a href="#historical-context" class="citation">Historical Context</a>
+          </li>
+          <li>
+            <a href="#bsm-model" class="citation">The BSM Model</a>
+          </li>
+          <li>
+            <a href="#advanced-models" class="citation">Advanced Models</a>
+          </li>
+          <li>
+            <a href="#ai-ml" class="citation">AI &amp; Machine Learning</a>
+          </li>
+          <li>
+            <a href="#implementation" class="citation">Implementation</a>
+          </li>
+          <li>
+            <a href="#ethiopia-focus" class="citation">Focus on Ethiopia</a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="mt-8 p-4 bg-gray-50 rounded-lg">
+        <h4 class="font-semibold text-sm mb-2">Key Concepts</h4>
+        <div class="text-xs text-gray-600 space-y-1">
+          <div>• Dynamic Hedging</div>
+          <div>• No-Arbitrage Principle</div>
+          <div>• Stochastic Volatility</div>
+          <div>• Jump-Diffusion Models</div>
+          <div>• Neural Networks in Finance</div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Hero Section -->
+      <section class="hero-section px-8 py-16">
+        <div class="max-w-7xl mx-auto">
+          <div class="hero-grid">
+            <div class="hero-content">
+              <h1 class="serif font-bold mb-6">
+                <em>The Trillion Dollar Equation</em>
+              </h1>
+              <p class="text-xl text-gray-700 mb-8 leading-relaxed">
+                A comprehensive exploration of option pricing theory, from the foundational Black-Scholes-Merton model to cutting-edge AI approaches, with a special focus on emerging markets.
+              </p>
+              <div class="flex items-center space-x-6 text-sm text-gray-600">
+                <span><i class="fas fa-chart-line mr-2"></i>Financial Mathematics</span>
+                <span><i class="fas fa-robot mr-2"></i>AI Applications</span>
+                <span><i class="fas fa-globe-africa mr-2"></i>Emerging Markets</span>
+              </div>
+            </div>
+            <div class="hero-visual">
+              <img src="https://kimi-web-img.moonshot.cn/img/media.springernature.com/75c567bd09e8ad0bafe7a0608f8503cd75e9fb8a.png" alt="Abstract visualization of financial equations" class="w-full h-full object-cover opacity-80" size="large" aspect="wide" query="abstract financial equations visualization" referrerpolicy="no-referrer" data-modified="1" data-score="0.00"/>
+              <div class="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent"></div>
+              <div class="absolute bottom-4 left-4 text-white">
+                <div class="text-sm opacity-90">The mathematical foundation of modern finance</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Introduction Section -->
+      <section id="introduction" class="px-8 py-12">
+        <div class="max-w-4xl mx-auto">
+          <h2 class="serif text-3xl font-bold mb-6">The Foundation of Modern Option Pricing</h2>
+
+          <div class="section-card">
+            <p class="text-lg mb-6">
+              The pricing of options represents one of the most significant achievements in financial mathematics. Before 1973, option pricing was more art than science—a domain where intuition and experience ruled supreme. The breakthrough came with the <strong>Black-Scholes-Merton (BSM) model</strong>, which provided a closed-form formula based on the principle of creating a risk-free portfolio through dynamic hedging.
+            </p>
+
+            <div class="equation-highlight">
+              <h4 class="font-semibold mb-3">The Core Principle</h4>
+              <p class="mb-3">The BSM model relies on the concept of <strong>dynamic hedging</strong>—constructing a portfolio that is immune to the random fluctuations of the underlying asset&#39;s price. This leads to the fundamental insight that options can be priced without knowing the expected return of the underlying asset.</p>
+              <div class="bg-gray-50 p-4 rounded-lg font-mono text-sm">
+                C(S,t) = S × N(d₁) - K × e^(-r(T-t)) × N(d₂)
+              </div>
+            </div>
+
+            <p class="mb-4">
+              However, the BSM model relies on idealized assumptions like constant volatility. For more real-world accuracy, advanced models are used, including <strong>stochastic volatility models</strong> like the Heston model, <strong>jump-diffusion models</strong>, and cutting-edge <strong>AI and Machine Learning approaches</strong>.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Historical Context -->
+      <section id="historical-context" class="px-8 py-12 bg-gray-50">
+        <div class="max-w-6xl mx-auto">
+          <h2 class="serif text-3xl font-bold mb-8">Historical Context: The Problem Before 1973</h2>
+
+          <div class="grid md:grid-cols-2 gap-8">
+            <div class="section-card">
+              <h3 class="serif text-xl font-semibold mb-4">The Pre-Model Era</h3>
+              <p class="mb-4">
+                Prior to the early 1970s, the financial world lacked a universally accepted, mathematically rigorous method for determining the fair value of an option contract. <a href="https://bsic.it/half-a-century-of-black-scholes-option-pricing-models-from-inception-to-contemporary-innovations/" class="citation">Traders relied on intuition, experience, and rudimentary rules of thumb</a>, leading to significant price discrepancies and inefficiencies.
+              </p>
+              <ul class="list-disc list-inside space-y-2 text-gray-700">
+                <li>Prices were matters of negotiation rather than calculation</li>
+                <li>Markets were opaque and illiquid</li>
+                <li>Risk management was virtually non-existent</li>
+                <li>Options were accessible only to sophisticated participants</li>
+              </ul>
+            </div>
+
+            <div class="section-card">
+              <h3 class="serif text-xl font-semibold mb-4">The 1973 Revolution</h3>
+              <p class="mb-4">
+                The establishment of the <a href="https://conversableeconomist.com/2025/01/13/interview-with-myron-scholes-on-academic-finance-and-the-black-scholes-option-pricing-formula/" class="citation">Chicago Board Options Exchange (CBOE) in 1973</a> created the first centralized marketplace for standardized, listed options. This development highlighted the urgent need for a tractable and reliable pricing method.
+              </p>
+              <div class="bg-teal-50 p-4 rounded-lg border-l-4 border-teal-500">
+                <p class="text-teal-800">
+                  <strong>The Catalyst:</strong> The &#34;young turks&#34; armed with the Black-Scholes formula and pre-calculated delta hedging sheets quickly displaced intuition-based traders, demonstrating the superiority of model-driven approaches.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-8">
+            <div class="mermaid-container">
+              <div class="mermaid-controls">
+                <button class="mermaid-control-btn zoom-in" title="放大">
+                  <i class="fas fa-search-plus"></i>
+                </button>
+                <button class="mermaid-control-btn zoom-out" title="缩小">
+                  <i class="fas fa-search-minus"></i>
+                </button>
+                <button class="mermaid-control-btn reset-zoom" title="重置">
+                  <i class="fas fa-expand-arrows-alt"></i>
+                </button>
+                <button class="mermaid-control-btn fullscreen" title="全屏查看">
+                  <i class="fas fa-expand"></i>
+                </button>
+              </div>
+              <div class="mermaid">
+                graph TD
+                A[&#34;Pre-1973: Intuition-Based Pricing&#34;] --&gt; B[&#34;1973: CBOE Established&#34;]
+                B --&gt; C[&#34;Black-Scholes Formula&#34;]
+                C --&gt; D[&#34;Dynamic Hedging Strategy&#34;]
+                D --&gt; E[&#34;Risk-Free Portfolio Construction&#34;]
+                E --&gt; F[&#34;No-Arbitrage Pricing&#34;]
+                F --&gt; G[&#34;Modern Options Market&#34;]
+
+                style A fill:#fef7e0,stroke:#ff6f00,stroke-width:2px,color:#000
+                style B fill:#e1f5fe,stroke:#0277bd,stroke-width:2px,color:#000
+                style C fill:#e8f5e8,stroke:#2e7d32,stroke-width:2px,color:#000
+                style D fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px,color:#000
+                style E fill:#fff3e0,stroke:#ef6c00,stroke-width:2px,color:#000
+                style F fill:#fce4ec,stroke:#c2185b,stroke-width:2px,color:#000
+                style G fill:#f1f8e9,stroke:#689f38,stroke-width:2px,color:#000
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BSM Model Section -->
+      <section id="bsm-model" class="px-8 py-12">
+        <div class="max-w-6xl mx-auto">
+          <h2 class="serif text-3xl font-bold mb-8">The Black-Scholes-Merton Model: Theoretical Foundation</h2>
+
+          <div class="grid lg:grid-cols-3 gap-8 mb-8">
+            <div class="section-card">
+              <h3 class="serif text-xl font-semibold mb-4">The Inventors</h3>
+              <div class="space-y-4">
+                <div class="border-l-4 border-teal-500 pl-4">
+                  <h4 class="font-semibold">Fischer Black</h4>
+                  <p class="text-sm text-gray-600">Physicist-turned-economist who collaborated with Myron Scholes to develop the initial equation</p>
+                </div>
+                <div class="border-l-4 border-teal-500 pl-4">
+                  <h4 class="font-semibold">Myron Scholes</h4>
+                  <p class="text-sm text-gray-600">Finance professor at University of Chicago, co-developer of the original formula</p>
+                </div>
+                <div class="border-l-4 border-teal-500 pl-4">
+                  <h4 class="font-semibold">Robert C. Merton</h4>
+                  <p class="text-sm text-gray-600">Refined the model using stochastic calculus, providing rigorous mathematical foundation</p>
+                </div>
+              </div>
+              <div class="mt-4 p-3 bg-yellow-50 rounded-lg">
+                <p class="text-sm text-yellow-800">
+                  <a href="https://www.nobelprize.org/prizes/economic-sciences/1997/ceremony-speech/" class="citation">Scholes and Merton were awarded the 1997 Nobel Prize</a> for this groundbreaking work.
+                </p>
+              </div>
+            </div>
+
+            <div class="section-card">
+              <h3 class="serif text-xl font-semibold mb-4">Key Assumptions</h3>
+              <ul class="space-y-3 text-sm">
+                <li class="flex items-start">
+                  <i class="fas fa-check-circle text-teal-500 mt-1 mr-2"></i>
+                  <span>Stock prices follow geometric Brownian motion</span>
+                </li>
+                <li class="flex items-start">
+                  <i class="fas fa-check-circle text-teal-500 mt-1 mr-2"></i>
+                  <span>Constant volatility (σ)</span>
+                </li>
+                <li class="flex items-start">
+                  <i class="fas fa-check-circle text-teal-500 mt-1 mr-2"></i>
+                  <span>Constant risk-free interest rate (r)</span>
+                </li>
+                <li class="flex items-start">
+                  <i class="fas fa-check-circle text-teal-500 mt-1 mr-2"></i>
+                  <span>No dividends paid during option life</span>
+                </li>
+                <li class="flex items-start">
+                  <i class="fas fa-check-circle text-teal-500 mt-1 mr-2"></i>
+                  <span>No transaction costs or taxes</span>
+                </li>
+                <li class="flex items-start">
+                  <i class="fas fa-check-circle text-teal-500 mt-1 mr-2"></i>
+                  <span>Continuous trading possible</span>
+                </li>
+                <li class="flex items-start">
+                  <i class="fas fa-check-circle text-teal-500 mt-1 mr-2"></i>
+                  <span>No arbitrage opportunities exist</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="section-card">
+              <h3 class="serif text-xl font-semibold mb-4">The Greeks: Risk Measures</h3>
+              <div class="grid grid-cols-2 gap-4 text-sm">
+                <div class="p-3 bg-gray-50 rounded-lg">
+                  <h4 class="font-semibold text-teal-700">Delta (Δ)</h4>
+                  <p>Sensitivity to underlying price</p>
+                </div>
+                <div class="p-3 bg-gray-50 rounded-lg">
+                  <h4 class="font-semibold text-teal-700">Gamma (Γ)</h4>
+                  <p>Rate of change of delta</p>
+                </div>
+                <div class="p-3 bg-gray-50 rounded-lg">
+                  <h4 class="font-semibold text-teal-700">Theta (Θ)</h4>
+                  <p>Time decay sensitivity</p>
+                </div>
+                <div class="p-3 bg-gray-50 rounded-lg">
+                  <h4 class="font-semibold text-teal-700">Vega (ν)</h4>
+                  <p>Volatility sensitivity</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-card">
+            <h3 class="serif text-xl font-semibold mb-4">Mathematical Derivation</h3>
+            <p class="mb-4">
+              The derivation begins with the assumption that stock prices follow geometric Brownian motion:
+            </p>
+            <div class="bg-gray-50 p-4 rounded-lg font-mono text-sm mb-4">
+              dS_t = μS_t dt + σS_t dW_t
+            </div>
+            <p class="mb-4">
+              Using Itô&#39;s lemma and constructing a risk-free portfolio, we arrive at the Black-Scholes partial differential equation:
+            </p>
+            <div class="bg-gray-50 p-4 rounded-lg font-mono text-sm">
+              ∂C/∂t + 0.5σ²S²∂²C/∂S² + rS∂C/∂S - rC = 0
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Advanced Models Section -->
+      <section id="advanced-models" class="px-8 py-12 bg-gray-50">
+        <div class="max-w-6xl mx-auto">
+          <h2 class="serif text-3xl font-bold mb-8">Beyond Black-Scholes: Advanced Models</h2>
+
+          <div class="grid md:grid-cols-2 gap-8 mb-8">
+            <div class="section-card">
+              <h3 class="serif text-xl font-semibold mb-4">Limitations of BSM</h3>
+              <div class="space-y-4">
+                <div class="border-l-4 border-red-400 pl-4">
+                  <h4 class="font-semibold text-red-700">Volatility Smile/Skew</h4>
+                  <p class="text-sm text-gray-600">Market prices show varying implied volatility across strikes, contradicting constant volatility assumption</p>
+                </div>
+                <div class="border-l-4 border-red-400 pl-4">
+                  <h4 class="font-semibold text-red-700">Jumps and Discontinuities</h4>
+                  <p class="text-sm text-gray-600">Real markets experience sudden price movements that GBM cannot capture</p>
+                </div>
+                <div class="border-l-4 border-red-400 pl-4">
+                  <h4 class="font-semibold text-red-700">Stochastic Volatility</h4>
+                  <p class="text-sm text-gray-600">Volatility itself changes over time and is not constant</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="section-card">
+              <h3 class="serif text-xl font-semibold mb-4">Stochastic Volatility Models</h3>
+              <div class="mb-4">
+                <h4 class="font-semibold text-teal-700 mb-2">Heston Model (1993)</h4>
+                <p class="text-sm mb-3">
+                  <a href="https://www.investopedia.com/terms/h/heston-model.asp" class="citation">Proposed by Steven Heston</a>, this model assumes that variance follows a mean-reverting square root process:
+                </p>
+                <div class="bg-gray-50 p-3 rounded text-xs font-mono mb-3">
+                  dv_t = κ(θ - v_t)dt + σ√v_t dW_{2t}
+                </div>
+                <p class="text-sm text-gray-600">
+                  Where κ is mean reversion rate, θ is long-term variance, and σ is volatility of volatility.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-card">
+            <h3 class="serif text-xl font-semibold mb-4">Jump-Diffusion Models</h3>
+            <div class="grid md:grid-cols-2 gap-6">
+              <div>
+                <h4 class="font-semibold mb-2">Merton&#39;s Jump Model (1976)</h4>
+                <p class="text-sm mb-3">
+                  Extends BSM by adding a compound Poisson process to capture sudden price movements. The model superimposes random jumps on the continuous Brownian motion.
+                </p>
+                <ul class="text-sm space-y-1 text-gray-700">
+                  <li>• Jumps follow Poisson arrival process</li>
+                  <li>• Jump sizes typically log-normal</li>
+                  <li>• Better captures &#34;fat tails&#34; in returns</li>
+                </ul>
+              </div>
+              <div>
+                <h4 class="font-semibold mb-2">Double Exponential Jump-Diffusion</h4>
+                <p class="text-sm mb-3">
+                  Also known as the Kou model, this approach uses asymmetric double exponential distribution for jump sizes, making it particularly suitable for emerging markets like Ethiopia.
+                </p>
+                <div class="bg-teal-50 p-3 rounded-lg">
+                  <p class="text-sm text-teal-800">
+                    <strong>For Ethiopia:</strong> Captures asymmetric price movements in agricultural commodities where downward jumps (droughts, pests) are more dramatic than upward movements.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- AI &amp; ML Section -->
+      <section id="ai-ml" class="px-8 py-12">
+        <div class="max-w-6xl mx-auto">
+          <h2 class="serif text-3xl font-bold mb-8">AI &amp; Machine Learning in Option Pricing</h2>
+
+          <div class="section-card mb-8">
+            <h3 class="serif text-xl font-semibold mb-4">Why AI/ML for Option Pricing?</h3>
+            <p class="mb-4">
+              Traditional parametric models are built on simplifying assumptions that often lead to poor fit with empirical market data. AI and ML models are <strong>non-parametric and data-driven</strong>, learning complex relationships directly from market data without restrictive assumptions.
+            </p>
+            <div class="grid md:grid-cols-3 gap-4">
+              <div class="p-4 bg-blue-50 rounded-lg">
+                <i class="fas fa-brain text-blue-600 text-2xl mb-2"></i>
+                <h4 class="font-semibold text-blue-800">Pattern Recognition</h4>
+                <p class="text-sm text-blue-700">Capture complex non-linear relationships in market data</p>
+              </div>
+              <div class="p-4 bg-green-50 rounded-lg">
+                <i class="fas fa-chart-line text-green-600 text-2xl mb-2"></i>
+                <h4 class="font-semibold text-green-800">Adaptive Learning</h4>
+                <p class="text-sm text-green-700">Continuously improve as new market data becomes available</p>
+              </div>
+              <div class="p-4 bg-purple-50 rounded-lg">
+                <i class="fas fa-cogs text-purple-600 text-2xl mb-2"></i>
+                <h4 class="font-semibold text-purple-800">Model Flexibility</h4>
+                <p class="text-sm text-purple-700">Handle market frictions and complexities that break traditional models</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid lg:grid-cols-2 gap-8 mb-8">
+            <div class="section-card">
+              <h3 class="serif text-xl font-semibold mb-4">Neural Network Architectures</h3>
+              <div class="space-y-4">
+                <div class="border-l-4 border-blue-500 pl-4">
+                  <h4 class="font-semibold">Multi-Layer Perceptrons (MLPs)</h4>
+                  <p class="text-sm text-gray-600">Feedforward networks that learn complex mappings from input parameters to option prices without restrictive assumptions</p>
+                </div>
+                <div class="border-l-4 border-green-500 pl-4">
+                  <h4 class="font-semibold">Recurrent Neural Networks (RNNs)</h4>
+                  <p class="text-sm text-gray-600">Designed for sequential data, maintaining memory of previous time steps to capture temporal dynamics</p>
+                </div>
+                <div class="border-l-4 border-purple-500 pl-4">
+                  <h4 class="font-semibold">Long Short-Term Memory (LSTM)</h4>
+                  <p class="text-sm text-gray-600">Advanced RNNs that effectively learn long-term dependencies in financial time-series data</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="section-card">
+              <h3 class="serif text-xl font-semibold mb-4">Hybrid Approaches</h3>
+              <p class="mb-4">
+                Combine strengths of traditional models with AI flexibility:
+              </p>
+              <div class="bg-gray-50 p-4 rounded-lg mb-4">
+                <div class="text-center">
+                  <div class="font-mono text-sm mb-2">Final Price =</div>
+                  <div class="font-mono text-sm">BSM Price + Neural Network Correction</div>
+                </div>
+              </div>
+              <p class="text-sm text-gray-600">
+                The neural network learns the &#34;pricing error&#34; between theoretical BSM prices and actual market prices, leveraging both mathematical foundations and data-driven insights.
+              </p>
+            </div>
+          </div>
+
+          <div class="section-card">
+            <h3 class="serif text-xl font-semibold mb-4">Training AI Models for Option Pricing</h3>
+            <div class="grid md:grid-cols-2 gap-6">
+              <div>
+                <h4 class="font-semibold mb-2">Data Requirements</h4>
+                <ul class="text-sm space-y-2">
+                  <li class="flex items-start">
+                    <i class="fas fa-database text-teal-500 mt-1 mr-2"></i>
+                    <span>Historical option prices and underlying asset data</span>
+                  </li>
+                  <li class="flex items-start">
+                    <i class="fas fa-chart-bar text-teal-500 mt-1 mr-2"></i>
+                    <span>Market variables: interest rates, dividends, volatility</span>
+                  </li>
+                  <li class="flex items-start">
+                    <i class="fas fa-calendar text-teal-500 mt-1 mr-2"></i>
+                    <span>Time-series data with sufficient historical depth</span>
+                  </li>
+                  <li class="flex items-start">
+                    <i class="fas fa-satellite text-teal-500 mt-1 mr-2"></i>
+                    <span>Alternative data sources (satellite imagery, news sentiment)</span>
+                  </li>
+                </ul>
+              </div>
+              <div>
+                <h4 class="font-semibold mb-2">Feature Engineering</h4>
+                <p class="text-sm mb-3">
+                  Creating informative input features is crucial for model performance:
+                </p>
+                <ul class="text-sm space-y-2">
+                  <li>• Moneyness (S/K ratio)</li>
+                  <li>• Time to expiration (scaled appropriately)</li>
+                  <li>• Historical and implied volatility measures</li>
+                  <li>• Technical indicators (moving averages, RSI)</li>
+                  <li>• Market regime indicators</li>
+                  <li>• Macroeconomic variables</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Implementation Section -->
+      <section id="implementation" class="px-8 py-12 bg-gray-50">
+        <div class="max-w-6xl mx-auto">
+          <h2 class="serif text-3xl font-bold mb-8">Practical Implementation</h2>
+
+          <div class="grid lg:grid-cols-3 gap-8 mb-8">
+            <div class="section-card">
+              <h3 class="serif text-xl font-semibold mb-4">
+                <i class="fab fa-python text-blue-600 mr-2"></i>Python Implementation
+              </h3>
+              <p class="text-sm mb-4">
+                Python provides powerful libraries for implementing option pricing models and numerical methods:
+              </p>
+              <ul class="text-sm space-y-2">
+                <li>• <strong>numpy/scipy:</strong> Mathematical operations and statistics</li>
+                <li>• <strong>pandas:</strong> Data manipulation and analysis</li>
+                <li>• <strong>tensorflow/pytorch:</strong> Neural network implementation</li>
+                <li>• <strong>matplotlib/seaborn:</strong> Data visualization</li>
+                <li>• <strong>Jupyter Notebooks:</strong> Interactive prototyping</li>
+              </ul>
+            </div>
+
+            <div class="section-card">
+              <h3 class="serif text-xl font-semibold mb-4">
+                <i class="fas fa-server text-green-600 mr-2"></i>Web Frameworks
+              </h3>
+              <p class="text-sm mb-4">
+                Building web-based interfaces for option pricing requires robust backend frameworks:
+              </p>
+              <div class="space-y-3">
+                <div class="p-3 bg-gray-50 rounded">
+                  <h4 class="font-semibold text-sm">FastAPI</h4>
+                  <p class="text-xs text-gray-600">High-performance API framework with automatic validation and documentation</p>
+                </div>
+                <div class="p-3 bg-gray-50 rounded">
+                  <h4 class="font-semibold text-sm">Django</h4>
+                  <p class="text-xs text-gray-600">Full-stack framework with built-in ORM, admin interface, and security features</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="section-card">
+              <h3 class="serif text-xl font-semibold mb-4">
+                <i class="fas fa-database text-orange-600 mr-2"></i>Database Integration
+              </h3>
+              <p class="text-sm mb-4">
+                PostgreSQL provides robust data management for financial applications:
+              </p>
+              <ul class="text-sm space-y-2">
+                <li>• Store market data and historical prices</li>
+                <li>• Manage user configurations and preferences</li>
+                <li>• Maintain AI model training datasets</li>
+                <li>• Support complex queries and analytics</li>
+                <li>• Ensure data integrity and security</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="section-card">
+            <h3 class="serif text-xl font-semibold mb-4">System Architecture</h3>
+            <div class="mermaid-container">
+              <div class="mermaid-controls">
+                <button class="mermaid-control-btn zoom-in" title="放大">
+                  <i class="fas fa-search-plus"></i>
+                </button>
+                <button class="mermaid-control-btn zoom-out" title="缩小">
+                  <i class="fas fa-search-minus"></i>
+                </button>
+                <button class="mermaid-control-btn reset-zoom" title="重置">
+                  <i class="fas fa-expand-arrows-alt"></i>
+                </button>
+                <button class="mermaid-control-btn fullscreen" title="全屏查看">
+                  <i class="fas fa-expand"></i>
+                </button>
+              </div>
+              <div class="mermaid">
+                flowchart TD
+                A[&#34;User Interface&#34;] --&gt; B[&#34;Web Framework
+                <br/>FastAPI/Django&#34;]
+                B --&gt; C[&#34;Pricing Engine
+                <br/>BSM/Heston/AI Models&#34;]
+                C --&gt; D[&#34;Database
+                <br/>PostgreSQL&#34;]
+                D --&gt; E[&#34;Market Data API&#34;]
+                E --&gt; F[&#34;External Data Sources&#34;]
+
+                G[&#34;Jupyter Notebooks&#34;] --&gt; H[&#34;Prototyping &amp; Testing&#34;]
+                H --&gt; C
+
+                I[&#34;AI/ML Training Pipeline&#34;] --&gt; D
+                I --&gt; J[&#34;Model Deployment&#34;]
+
+                style A fill:#e3f2fd,stroke:#1976d2,stroke-width:2px,color:#000
+                style B fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px,color:#000
+                style C fill:#e8f5e8,stroke:#388e3c,stroke-width:2px,color:#000
+                style D fill:#fff3e0,stroke:#f57c00,stroke-width:2px,color:#000
+                style E fill:#fce4ec,stroke:#c2185b,stroke-width:2px,color:#000
+                style F fill:#f1f8e9,stroke:#689f38,stroke-width:2px,color:#000
+                style G fill:#e0f7fa,stroke:#0097a7,stroke-width:2px,color:#000
+                style H fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px,color:#000
+                style I fill:#e8eaf6,stroke:#3f51b5,stroke-width:2px,color:#000
+                style J fill:#fff8e1,stroke:#ffa000,stroke-width:2px,color:#000
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Ethiopia Focus Section -->
+      <section id="ethiopia-focus" class="px-8 py-12">
+        <div class="max-w-6xl mx-auto">
+          <h2 class="serif text-3xl font-bold mb-8">Focus on Ethiopia: Adapting Models for African Markets</h2>
+
+          <div class="section-card mb-8">
+            <div class="grid md:grid-cols-2 gap-8">
+              <div>
+                <h3 class="serif text-xl font-semibold mb-4">The Ethiopian Context</h3>
+                <p class="mb-4">
+                  Ethiopia&#39;s economy is heavily reliant on agricultural commodities, with <strong>coffee and sesame</strong> being major export products. The prices of these commodities are subject to weather conditions, global demand, and government policies, creating significant volatility.
+                </p>
+                <div class="bg-teal-50 p-4 rounded-lg">
+                  <h4 class="font-semibold text-teal-800 mb-2">Market Characteristics</h4>
+                  <ul class="text-sm text-teal-700 space-y-1">
+                    <li>• High commodity price volatility</li>
+                    <li>• Asymmetric price movements</li>
+                    <li>• Weather-dependent production</li>
+                    <li>• Global market integration challenges</li>
+                  </ul>
+                </div>
+              </div>
+              <div>
+                <h3 class="serif text-xl font-semibold mb-4">Implementation Challenges</h3>
+                <div class="space-y-3">
+                  <div class="border-l-4 border-red-400 pl-4">
+                    <h4 class="font-semibold text-red-700">Data Scarcity</h4>
+                    <p class="text-sm text-gray-600">Limited historical price data and market information</p>
+                  </div>
+                  <div class="border-l-4 border-red-400 pl-4">
+                    <h4 class="font-semibold text-red-700">Market Incompleteness</h4>
+                    <p class="text-sm text-gray-600">Lack of liquid markets for effective hedging</p>
+                  </div>
+                  <div class="border-l-4 border-red-400 pl-4">
+                    <h4 class="font-semibold text-red-700">Infrastructure Constraints</h4>
+                    <p class="text-sm text-gray-600">Internet connectivity and technological access limitations</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid md:grid-cols-2 gap-8 mb-8">
+            <div class="section-card">
+              <h3 class="serif text-xl font-semibold mb-4">Recommended Models for Ethiopia</h3>
+              <div class="space-y-4">
+                <div class="p-4 bg-blue-50 rounded-lg">
+                  <h4 class="font-semibold text-blue-800 mb-2">Double Exponential Jump-Diffusion</h4>
+                  <p class="text-sm text-blue-700">
+                    Particularly suitable for capturing asymmetric price movements in agricultural commodities, where downward jumps (droughts, pests) are more dramatic than upward movements.
+                  </p>
+                </div>
+                <div class="p-4 bg-green-50 rounded-lg">
+                  <h4 class="font-semibold text-green-800 mb-2">AI/ML with Local Data</h4>
+                  <p class="text-sm text-green-700">
+                    Train models on local market data to capture unique Ethiopian market dynamics that don&#39;t conform to standard assumptions.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div class="section-card">
+              <h3 class="serif text-xl font-semibold mb-4">Alternative Data Sources</h3>
+              <p class="mb-4 text-sm">
+                To overcome data scarcity, leverage alternative data sources:
+              </p>
+              <div class="grid grid-cols-2 gap-3">
+                <div class="p-3 bg-purple-50 rounded-lg text-center">
+                  <i class="fas fa-satellite text-purple-600 text-xl mb-2"></i>
+                  <h4 class="font-semibold text-purple-800 text-sm">Satellite Imagery</h4>
+                  <p class="text-xs text-purple-700">Crop monitoring</p>
+                </div>
+                <div class="p-3 bg-orange-50 rounded-lg text-center">
+                  <i class="fas fa-cloud-sun text-orange-600 text-xl mb-2"></i>
+                  <h4 class="font-semibold text-orange-800 text-sm">Weather Data</h4>
+                  <p class="text-xs text-orange-700">Climate patterns</p>
+                </div>
+                <div class="p-3 bg-teal-50 rounded-lg text-center">
+                  <i class="fas fa-newspaper text-teal-600 text-xl mb-2"></i>
+                  <h4 class="font-semibold text-teal-800 text-sm">News Sources</h4>
+                  <p class="text-xs text-teal-700">Policy changes</p>
+                </div>
+                <div class="p-3 bg-red-50 rounded-lg text-center">
+                  <i class="fas fa-globe text-red-600 text-xl mb-2"></i>
+                  <h4 class="font-semibold text-red-800 text-sm">Global Markets</h4>
+                  <p class="text-xs text-red-700">Commodity prices</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-card">
+            <h3 class="serif text-xl font-semibold mb-4">Localized Implementation Strategy</h3>
+            <div class="grid md:grid-cols-3 gap-6">
+              <div class="text-center">
+                <div class="w-16 h-16 bg-teal-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                  <i class="fas fa-language text-teal-600 text-xl"></i>
+                </div>
+                <h4 class="font-semibold mb-2">Localization</h4>
+                <p class="text-sm text-gray-600">Amharic interface, local currency support, culturally appropriate design</p>
+              </div>
+              <div class="text-center">
+                <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                  <i class="fas fa-mobile-alt text-blue-600 text-xl"></i>
+                </div>
+                <h4 class="font-semibold mb-2">Mobile-First</h4>
+                <p class="text-sm text-gray-600">Optimized for mobile access with offline capabilities for unreliable connectivity</p>
+              </div>
+              <div class="text-center">
+                <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                  <i class="fas fa-handshake text-green-600 text-xl"></i>
+                </div>
+                <h4 class="font-semibold mb-2">Partnerships</h4>
+                <p class="text-sm text-gray-600">Collaboration with local banks, cooperatives, and the Ethiopian Commodity Exchange</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Footer -->
+      <footer class="px-8 py-12 bg-gray-900 text-white">
+        <div class="max-w-6xl mx-auto">
+          <div class="grid md:grid-cols-3 gap-8">
+            <div>
+              <h3 class="serif text-xl font-semibold mb-4">The Trillion Dollar Equation</h3>
+              <p class="text-gray-300 text-sm">
+                Exploring the mathematical foundations of modern finance and their application to emerging markets.
+              </p>
+            </div>
+            <div>
+              <h4 class="font-semibold mb-4">Key Resources</h4>
+              <ul class="space-y-2 text-sm text-gray-300">
+                <li>
+                  <a href="https://www.nobelprize.org/prizes/economic-sciences/1997/summary/" class="hover:text-white">Nobel Prize Committee</a>
+                </li>
+                <li>
+                  <a href="https://www.investopedia.com/terms/b/blackscholes.asp" class="hover:text-white">Black-Scholes Model</a>
+                </li>
+                <li>
+                  <a href="https://www.investopedia.com/terms/h/heston-model.asp" class="hover:text-white">Heston Model</a>
+                </li>
+              </ul>
+            </div>
+            <div>
+              <h4 class="font-semibold mb-4">Applications</h4>
+              <ul class="space-y-2 text-sm text-gray-300">
+                <li>• Agricultural commodity options</li>
+                <li>• Risk management tools</li>
+                <li>• Financial market development</li>
+                <li>• AI-powered pricing systems</li>
+              </ul>
+            </div>
+          </div>
+          <div class="border-t border-gray-700 mt-8 pt-8 text-center text-sm text-gray-400">
+            <p>This document provides a comprehensive overview of option pricing theory and its practical applications in emerging markets.</p>
+          </div>
+        </div>
+      </footer>
+    </main>
+
+    <script>
+        // Initialize Mermaid
+        mermaid.initialize({ 
+            startOnLoad: true,
+            theme: 'base',
+            themeVariables: {
+                primaryColor: '#ffffff',
+                primaryTextColor: '#1f2937',
+                primaryBorderColor: '#0f766e',
+                lineColor: '#6b7280',
+                secondaryColor: '#f0fdfa',
+                tertiaryColor: '#f9fafb',
+                background: '#ffffff',
+                mainBkg: '#ffffff',
+                secondaryBkg: '#f0fdfa',
+                tertiaryBkg: '#f9fafb',
+                // Enhanced contrast settings
+                nodeBorder: '#0f766e',
+                clusterBkg: '#f9fafb',
+                clusterBorder: '#d1d5db',
+                defaultLinkColor: '#6b7280',
+                titleColor: '#1f2937',
+                edgeLabelBackground: '#ffffff',
+                nodeTextColor: '#1f2937'
+            },
+            flowchart: {
+                useMaxWidth: false,
+                htmlLabels: true,
+                curve: 'basis',
+                padding: 20
+            },
+            sequence: {
+                useMaxWidth: false,
+                wrap: true,
+                width: 150
+            },
+            gantt: {
+                useMaxWidth: false
+            },
+            // Global font settings
+            fontFamily: 'Inter, sans-serif',
+            fontSize: '14px'
+        });
+
+        // Initialize Mermaid Controls for zoom and pan
+        function initializeMermaidControls() {
+            const containers = document.querySelectorAll('.mermaid-container');
+
+            containers.forEach(container => {
+            const mermaidElement = container.querySelector('.mermaid');
+            let scale = 1;
+            let isDragging = false;
+            let startX, startY, translateX = 0, translateY = 0;
+
+            // 触摸相关状态
+            let isTouch = false;
+            let touchStartTime = 0;
+            let initialDistance = 0;
+            let initialScale = 1;
+            let isPinching = false;
+
+            // Zoom controls
+            const zoomInBtn = container.querySelector('.zoom-in');
+            const zoomOutBtn = container.querySelector('.zoom-out');
+            const resetBtn = container.querySelector('.reset-zoom');
+            const fullscreenBtn = container.querySelector('.fullscreen');
+
+            function updateTransform() {
+                mermaidElement.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`;
+
+                if (scale > 1) {
+                container.classList.add('zoomed');
+                } else {
+                container.classList.remove('zoomed');
+                }
+
+                mermaidElement.style.cursor = isDragging ? 'grabbing' : 'grab';
+            }
+
+            if (zoomInBtn) {
+                zoomInBtn.addEventListener('click', () => {
+                scale = Math.min(scale * 1.25, 4);
+                updateTransform();
+                });
+            }
+
+            if (zoomOutBtn) {
+                zoomOutBtn.addEventListener('click', () => {
+                scale = Math.max(scale / 1.25, 0.3);
+                if (scale <= 1) {
+                    translateX = 0;
+                    translateY = 0;
+                }
+                updateTransform();
+                });
+            }
+
+            if (resetBtn) {
+                resetBtn.addEventListener('click', () => {
+                scale = 1;
+                translateX = 0;
+                translateY = 0;
+                updateTransform();
+                });
+            }
+
+            if (fullscreenBtn) {
+                fullscreenBtn.addEventListener('click', () => {
+                if (container.requestFullscreen) {
+                    container.requestFullscreen();
+                } else if (container.webkitRequestFullscreen) {
+                    container.webkitRequestFullscreen();
+                } else if (container.msRequestFullscreen) {
+                    container.msRequestFullscreen();
+                }
+                });
+            }
+
+            // Mouse Events
+            mermaidElement.addEventListener('mousedown', (e) => {
+                if (isTouch) return; // 如果是触摸设备，忽略鼠标事件
+
+                isDragging = true;
+                startX = e.clientX - translateX;
+                startY = e.clientY - translateY;
+                mermaidElement.style.cursor = 'grabbing';
+                updateTransform();
+                e.preventDefault();
+            });
+
+            document.addEventListener('mousemove', (e) => {
+                if (isDragging && !isTouch) {
+                translateX = e.clientX - startX;
+                translateY = e.clientY - startY;
+                updateTransform();
+                }
+            });
+
+            document.addEventListener('mouseup', () => {
+                if (isDragging && !isTouch) {
+                isDragging = false;
+                mermaidElement.style.cursor = 'grab';
+                updateTransform();
+                }
+            });
+
+            document.addEventListener('mouseleave', () => {
+                if (isDragging && !isTouch) {
+                isDragging = false;
+                mermaidElement.style.cursor = 'grab';
+                updateTransform();
+                }
+            });
+
+            // 获取两点之间的距离
+            function getTouchDistance(touch1, touch2) {
+                return Math.hypot(
+                touch2.clientX - touch1.clientX,
+                touch2.clientY - touch1.clientY
+                );
+            }
+
+            // Touch Events - 触摸事件处理
+            mermaidElement.addEventListener('touchstart', (e) => {
+                isTouch = true;
+                touchStartTime = Date.now();
+
+                if (e.touches.length === 1) {
+                // 单指拖动
+                isPinching = false;
+                isDragging = true;
+
+                const touch = e.touches[0];
+                startX = touch.clientX - translateX;
+                startY = touch.clientY - translateY;
+
+                } else if (e.touches.length === 2) {
+                // 双指缩放
+                isPinching = true;
+                isDragging = false;
+
+                const touch1 = e.touches[0];
+                const touch2 = e.touches[1];
+                initialDistance = getTouchDistance(touch1, touch2);
+                initialScale = scale;
+                }
+
+                e.preventDefault();
+            }, { passive: false });
+
+            mermaidElement.addEventListener('touchmove', (e) => {
+                if (e.touches.length === 1 && isDragging && !isPinching) {
+                // 单指拖动
+                const touch = e.touches[0];
+                translateX = touch.clientX - startX;
+                translateY = touch.clientY - startY;
+                updateTransform();
+
+                } else if (e.touches.length === 2 && isPinching) {
+                // 双指缩放
+                const touch1 = e.touches[0];
+                const touch2 = e.touches[1];
+                const currentDistance = getTouchDistance(touch1, touch2);
+
+                if (initialDistance > 0) {
+                    const newScale = Math.min(Math.max(
+                    initialScale * (currentDistance / initialDistance),
+                    0.3
+                    ), 4);
+                    scale = newScale;
+                    updateTransform();
+                }
+                }
+
+                e.preventDefault();
+            }, { passive: false });
+
+            mermaidElement.addEventListener('touchend', (e) => {
+                // 重置状态
+                if (e.touches.length === 0) {
+                isDragging = false;
+                isPinching = false;
+                initialDistance = 0;
+
+                // 延迟重置isTouch，避免鼠标事件立即触发
+                setTimeout(() => {
+                    isTouch = false;
+                }, 100);
+                } else if (e.touches.length === 1 && isPinching) {
+                // 从双指变为单指，切换为拖动模式
+                isPinching = false;
+                isDragging = true;
+
+                const touch = e.touches[0];
+                startX = touch.clientX - translateX;
+                startY = touch.clientY - translateY;
+                }
+
+                updateTransform();
+            });
+
+            mermaidElement.addEventListener('touchcancel', (e) => {
+                isDragging = false;
+                isPinching = false;
+                initialDistance = 0;
+
+                setTimeout(() => {
+                isTouch = false;
+                }, 100);
+
+                updateTransform();
+            });
+
+            // Enhanced wheel zoom with better center point handling
+            container.addEventListener('wheel', (e) => {
+                e.preventDefault();
+                const rect = container.getBoundingClientRect();
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+
+                const delta = e.deltaY > 0 ? 0.9 : 1.1;
+                const newScale = Math.min(Math.max(scale * delta, 0.3), 4);
+
+                // Adjust translation to zoom towards center
+                if (newScale !== scale) {
+                const scaleDiff = newScale / scale;
+                translateX = translateX * scaleDiff;
+                translateY = translateY * scaleDiff;
+                scale = newScale;
+
+                if (scale <= 1) {
+                    translateX = 0;
+                    translateY = 0;
+                }
+
+                updateTransform();
+                }
+            });
+
+            // Initialize display
+            updateTransform();
+            });
+        }
+
+        // Initialize the controls when the DOM is loaded
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeMermaidControls();
+        });
+
+        // Smooth scrolling for TOC links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Mobile TOC toggle
+        const mobileMenuToggle = document.createElement('button');
+        mobileMenuToggle.innerHTML = '<i class="fas fa-bars"></i>';
+        mobileMenuToggle.className = 'fixed top-4 left-4 z-50 lg:hidden bg-white p-3 rounded-lg shadow-lg border';
+        mobileMenuToggle.onclick = () => {
+            document.querySelector('.toc-fixed').classList.toggle('open');
+        };
+        document.body.appendChild(mobileMenuToggle);
+
+        // Close TOC when clicking outside on mobile
+        document.addEventListener('click', (e) => {
+            const toc = document.querySelector('.toc-fixed');
+            if (window.innerWidth <= 1024 && toc.classList.contains('open') && 
+                !toc.contains(e.target) && e.target !== mobileMenuToggle) {
+                toc.classList.remove('open');
+            }
+        });
+    </script>
+  
+
+</body></html>
